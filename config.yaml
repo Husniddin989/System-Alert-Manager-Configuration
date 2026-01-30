@@ -1,0 +1,30 @@
+# System Alert Manager Configuration
+
+telegram:
+  bot_token: "8142320699:***"
+  chat_id: "-1001686130633"
+
+# Threshold percentages for alerts
+thresholds:
+  cpu:
+    warning: 30
+    critical: 40
+  memory:
+    warning: 10
+    critical: 15
+  swap:
+    warning: 10
+    critical: 20
+  disk:
+    warning: 10
+    critical: 15
+
+# How often to check system metrics (seconds)
+check_interval: 30
+
+# Minimum time between alerts for the same metric (seconds)
+# Prevents alert spam
+alert_cooldown: 300
+
+# Number of top processes to show in alerts
+top_processes: 10

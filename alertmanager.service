@@ -1,0 +1,19 @@
+[Unit]
+Description=System Alert Manager
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/alertmanager
+ExecStart=/opt/alertmanager/venv/bin/python -m src.main
+Restart=always
+RestartSec=10
+
+# Environment variables (alternative to config file)
+# Environment=TELEGRAM_BOT_TOKEN=your_token
+# Environment=TELEGRAM_CHAT_ID=your_chat_id
+# Environment=ALERTMANAGER_CONFIG=/etc/alertmanager/config.yaml
+
+[Install]
+WantedBy=multi-user.target

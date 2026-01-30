@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Alert Manager</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">📊</span>
+                <span class="logo-text">AlertManager</span>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="processes">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Processes</span>
+                </a>
+                <a href="#" class="nav-item" data-section="history">
+                    <span class="nav-icon">📈</span>
+                    <span>History</span>
+                </a>
+                <a href="#" class="nav-item" data-section="config">
+                    <span class="nav-icon">🔧</span>
+                    <span>Configuration</span>
+                </a>
+                <a href="#" class="nav-item" data-section="alerts">
+                    <span class="nav-icon">🔔</span>
+                    <span>Alerts</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="health-status" id="health-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-title">
+                    <h1>System Dashboard</h1>
+                    <p class="header-subtitle">Real-time system monitoring</p>
+                </div>
+                <div class="header-actions">
+                    <span class="last-update" id="last-update">Last update: --:--:--</span>
+                    <button class="btn btn-primary" id="refresh-btn">
+                        <span class="btn-icon">🔄</span>
+                        Refresh
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section class="section" id="section-dashboard">
+                <!-- Metric Cards -->
+                <div class="cards-grid">
+                    <!-- CPU Card -->
+                    <div class="card metric-card" id="cpu-card">
+                        <div class="card-header">
+                            <div class="card-icon cpu">💻</div>
+                            <div class="card-title">CPU Usage</div>
+                            <div class="card-status" id="cpu-status">--</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="metric-value" id="cpu-value">--%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="cpu-progress"></div>
+                            </div>
+                            <div class="metric-details" id="cpu-details"></div>
+                        </div>
+                    </div>
+
+                    <!-- Memory Card -->
+                    <div class="card metric-card" id="memory-card">
+                        <div class="card-header">
+                            <div class="card-icon memory">🧠</div>
+                            <div class="card-title">Memory Usage</div>
+                            <div class="card-status" id="memory-status">--</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="metric-value" id="memory-value">--%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="memory-progress"></div>
+                            </div>
+                            <div class="metric-details" id="memory-details"></div>
+                        </div>
+                    </div>
+
+                    <!-- Swap Card -->
+                    <div class="card metric-card" id="swap-card">
+                        <div class="card-header">
+                            <div class="card-icon swap">💾</div>
+                            <div class="card-title">Swap Usage</div>
+                            <div class="card-status" id="swap-status">--</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="metric-value" id="swap-value">--%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="swap-progress"></div>
+                            </div>
+                            <div class="metric-details" id="swap-details"></div>
+                        </div>
+                    </div>
+
+                    <!-- Network Card -->
+                    <div class="card metric-card" id="network-card">
+                        <div class="card-header">
+                            <div class="card-icon network">🌐</div>
+                            <div class="card-title">Network I/O</div>
+                            <div class="card-status ok" id="network-status">OK</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="network-stats" id="network-stats">
+                                <div class="network-stat">
+                                    <span class="stat-label">⬆️ Sent</span>
+                                    <span class="stat-value" id="network-sent">-- GB</span>
+                                </div>
+                                <div class="network-stat">
+                                    <span class="stat-label">⬇️ Received</span>
+                                    <span class="stat-value" id="network-recv">-- GB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disk Usage -->
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon disk">💿</div>
+                        <div class="card-title">Disk Usage</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="disk-list" id="disk-list">
+                            <div class="loading">Loading disk information...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Processes Section -->
+            <section class="section hidden" id="section-processes">
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon">⚙️</div>
+                        <div class="card-title">Top Processes</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="tabs">
+                            <button class="tab active" data-tab="cpu-processes">By CPU</button>
+                            <button class="tab" data-tab="memory-processes">By Memory</button>
+                        </div>
+                        <div class="tab-content active" id="cpu-processes">
+                            <table class="process-table">
+                                <thead>
+                                    <tr>
+                                        <th>PID</th>
+                                        <th>Process Name</th>
+                                        <th>CPU %</th>
+                                        <th>Usage</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cpu-process-list">
+                                    <tr><td colspan="4" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="tab-content" id="memory-processes">
+                            <table class="process-table">
+                                <thead>
+                                    <tr>
+                                        <th>PID</th>
+                                        <th>Process Name</th>
+                                        <th>Memory</th>
+                                        <th>Usage</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="memory-process-list">
+                                    <tr><td colspan="4" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="section hidden" id="section-history">
+                <!-- Time Range Selector -->
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon">⏱️</div>
+                        <div class="card-title">Time Range</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="time-range-selector">
+                            <button class="time-btn active" data-hours="1">1 soat</button>
+                            <button class="time-btn" data-hours="6">6 soat</button>
+                            <button class="time-btn" data-hours="24">24 soat</button>
+                            <button class="time-btn" data-hours="48">2 kun</button>
+                            <button class="time-btn" data-hours="168">1 hafta</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Summary -->
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon">📊</div>
+                        <div class="card-title">Statistics</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid" id="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-title">Data Points</div>
+                                <div class="stat-number" id="stat-metrics">--</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">Alerts Sent</div>
+                                <div class="stat-number" id="stat-alerts">--</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">CPU Peak</div>
+                                <div class="stat-number" id="stat-cpu-peak">--%</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">Memory Peak</div>
+                                <div class="stat-number" id="stat-memory-peak">--%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CPU Chart -->
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon cpu">💻</div>
+                        <div class="card-title">CPU History</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="cpu-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory Chart -->
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon memory">🧠</div>
+                        <div class="card-title">Memory History</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="memory-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts History -->
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon">🚨</div>
+                        <div class="card-title">Alerts History</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="alerts-list" id="alerts-history-list">
+                            <div class="loading">Loading alerts history...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Configuration Section -->
+            <section class="section hidden" id="section-config">
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon">🔧</div>
+                        <div class="card-title">Threshold Configuration</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="config-grid" id="config-grid">
+                            <div class="loading">Loading configuration...</div>
+                        </div>
+                        <div class="config-info">
+                            <p>⚠️ Changes are applied at runtime only and will be reset on restart.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon">ℹ️</div>
+                        <div class="card-title">System Information</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid" id="system-info">
+                            <div class="info-item">
+                                <span class="info-label">Check Interval</span>
+                                <span class="info-value" id="check-interval">-- seconds</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Alert Cooldown</span>
+                                <span class="info-value" id="alert-cooldown">-- seconds</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Top Processes</span>
+                                <span class="info-value" id="top-processes">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alerts Section -->
+            <section class="section hidden" id="section-alerts">
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon">🔔</div>
+                        <div class="card-title">Telegram Alerts</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert-controls">
+                            <div class="telegram-status">
+                                <span class="status-label">Telegram Connection:</span>
+                                <span class="status-badge" id="telegram-status">Checking...</span>
+                            </div>
+                            <button class="btn btn-secondary" id="test-alert-btn">
+                                <span class="btn-icon">🧪</span>
+                                Send Test Alert
+                            </button>
+                        </div>
+                        <div class="alert-result hidden" id="alert-result"></div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-icon">📋</div>
+                        <div class="card-title">Alert Preview</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert-preview" id="alert-preview">
+                            <div class="preview-message">
+                                <div class="preview-header">🔴 CRITICAL: CPU Usage 95%</div>
+                                <div class="preview-divider">━━━━━━━━━━━━━━━━━━━━━</div>
+                                <div class="preview-stats">
+                                    📊 <strong>System Stats:</strong><br>
+                                    • Usage: 95.2%<br>
+                                    • Cores: 8
+                                </div>
+                                <div class="preview-processes">
+                                    📋 <strong>Top Processes:</strong><br>
+                                    <code>1. chrome     - 25.3%</code><br>
+                                    <code>2. node       - 18.7%</code><br>
+                                    <code>3. python     - 12.1%</code>
+                                </div>
+                                <div class="preview-divider">━━━━━━━━━━━━━━━━━━━━━</div>
+                                <div class="preview-footer">🤖 <em>Powered by AlertManager</em></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

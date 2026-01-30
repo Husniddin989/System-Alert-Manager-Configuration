@@ -1,0 +1,20 @@
+services:
+  alertmanager:
+    build: .
+    container_name: system-alertmanager
+    restart: unless-stopped
+    pid: host
+    privileged: true
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/hostfs:ro
+    environment:
+      - TZ=Asia/Tashkent
+      - HOST_PROC=/host/proc
+      - HOST_SYS=/host/sys
+      - PSUTIL_HOSTROOT=/hostfs
